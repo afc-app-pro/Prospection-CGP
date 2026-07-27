@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>CRM Prospection — Silver Capital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep:#0B1E3D;
+    --navy:#142850;
+    --navy-light:#1F3A63;
+    --gold:#C9A227;
+    --gold-light:#E4C65A;
+    --off-white:#F5F3EE;
+    --slate:#8391A8;
+    --slate-dark:#54627A;
+    --success:#4A7C59;
+    --alert:#B4432D;
+    --border:rgba(245,243,238,0.09);
+    --radius:10px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:var(--navy-deep);
+    color:var(--off-white);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:'Fraunces',serif;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  /* Layout */
+  .app{display:flex;min-height:100vh;}
+  nav.sidebar{
+    width:220px;flex-shrink:0;
+    background:var(--navy);
+    border-right:1px solid var(--border);
+    padding:24px 0;
+    display:flex;flex-direction:column;
+    position:sticky;top:0;height:100vh;
+  }
+  .brand{padding:0 20px 24px;border-bottom:1px solid var(--border);margin-bottom:16px;}
+  .brand .eyebrow{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);margin-bottom:4px;}
+  .brand h1{font-size:19px;font-weight:600;color:var(--off-white);line-height:1.2;}
+  .navlink{
+    display:flex;align-items:center;gap:10px;
+    padding:11px 20px;color:var(--slate);
+    text-decoration:none;font-size:14px;font-weight:500;
+    cursor:pointer;border-left:2px solid transparent;
+    transition:all .15s;
+  }
+  .navlink:hover{color:var(--off-white);background:rgba(245,243,238,0.03);}
+  .navlink.active{color:var(--gold-light);border-left-color:var(--gold);background:rgba(201,162,39,0.07);}
+  .navlink .count{margin-left:auto;font-size:11px;background:rgba(245,243,238,0.08);padding:1px 7px;border-radius:20px;font-family:'IBM Plex Mono',monospace;}
+
+  main{flex:1;padding:28px 32px 60px;max-width:1180px;}
+  .view{display:none;}
+  .view.active{display:block;animation:fadeIn .25s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .page-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px;flex-wrap:wrap;gap:12px;}
+  .page-head h2{font-size:26px;font-weight:600;}
+  .page-head p{color:var(--slate);font-size:13px;margin-top:4px;}
+
+  .btn{
+    background:var(--gold);color:var(--navy-deep);border:none;
+    padding:10px 18px;border-radius:8px;font-weight:600;font-size:13px;
+    cursor:pointer;transition:background .15s;
+  }
+  .btn:hover{background:var(--gold-light);}
+  .btn.secondary{background:transparent;color:var(--off-white);border:1px solid var(--border);}
+  .btn.secondary:hover{background:rgba(245,243,238,0.05);}
+  .btn.danger{background:transparent;color:var(--alert);border:1px solid rgba(180,67,45,0.4);}
+
+  /* Dashboard stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
+  .stat-card{
+    background:var(--navy);border:1px solid var(--border);border-radius:var(--radius);
+    padding:18px;
+  }
+  .stat-card .label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--slate);margin-bottom:8px;}
+  .stat-card .value{font-family:'Fraunces',serif;font-size:32px;font-weight:600;color:var(--off-white);}
+  .stat-card .value.alert{color:var(--gold-light);}
+  .stat-card .sub{font-size:12px;color:var(--slate);margin-top:4px;}
+
+  .section-title{font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--slate);margin:28px 0 12px;}
+
+  /* Relances list */
+  .relance-item{
+    display:flex;align-items:center;gap:14px;
+    background:var(--navy);border:1px solid var(--border);border-radius:var(--radius);
+    padding:13px 16px;margin-bottom:8px;cursor:pointer;transition:border-color .15s;
+  }
+  .relance-item:hover{border-color:var(--gold);}
+  .relance-item.overdue{border-left:3px solid var(--alert);}
+  .relance-item .name{font-weight:600;flex:1;}
+  .relance-item .meta{color:var(--slate);font-size:12px;}
+  .relance-item .date-badge{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(245,243,238,0.06);}
+  .relance-item.overdue .date-badge{background:rgba(180,67,45,0.18);color:#E08A78;}
+
+  /* Pipeline / Kanban */
+  .pipeline{display:flex;gap:12px;overflow-x:auto;padding-bottom:12px;}
+  .pipe-col{
+    background:var(--navy);border:1px solid var(--border);border-radius:var(--radius);
+    min-width:230px;flex:1;padding:12px;
+  }
+  .pipe-col h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--slate);margin-bottom:10px;display:flex;justify-content:space-between;}
+  .pipe-col h3 .n{font-family:'IBM Plex Mono',monospace;color:var(--gold-light);}
+  .pipe-card{
+    background:var(--navy-light);border-radius:8px;padding:11px 12px;margin-bottom:8px;
+    cursor:pointer;border:1px solid transparent;transition:all .15s;
+  }
+  .pipe-card:hover{border-color:var(--gold);transform:translateY(-1px);}
+  .pipe-card .name{font-weight:600;font-size:13px;margin-bottom:3px;}
+  .pipe-card .type{font-size:11px;color:var(--slate);}
+  .pipe-card .aum{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--gold-light);margin-top:6px;}
+
+  /* Table */
+  table{width:100%;border-collapse:collapse;background:var(--navy);border-radius:var(--radius);overflow:hidden;}
+  thead th{
+    text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--slate);padding:12px 14px;border-bottom:1px solid var(--border);font-weight:600;
+  }
+  tbody td{padding:12px 14px;border-bottom:1px solid var(--border);font-size:13px;}
+  tbody tr{cursor:pointer;transition:background .15s;}
+  tbody tr:hover{background:rgba(245,243,238,0.03);}
+  tbody tr:last-child td{border-bottom:none;}
+  .badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;display:inline-block;}
+  .badge.a-contacter{background:rgba(131,145,168,0.2);color:#AEB9CC;}
+  .badge.contacte{background:rgba(201,162,39,0.18);color:var(--gold-light);}
+  .badge.rdv{background:rgba(74,124,89,0.2);color:#7FBE94;}
+  .badge.proposition{background:rgba(74,124,89,0.35);color:#9EDBAE;}
+  .badge.client{background:var(--gold);color:var(--navy-deep);}
+  .badge.perdu{background:rgba(180,67,45,0.18);color:#E08A78;}
+
+  .toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+  input,select,textarea{
+    background:var(--navy);border:1px solid var(--border);border-radius:8px;
+    color:var(--off-white);padding:9px 12px;font-size:13px;font-family:'Inter',sans-serif;
+  }
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);}
+  .toolbar input[type=text]{flex:1;min-width:180px;}
+
+  /* Modal */
+  .modal-bg{
+    display:none;position:fixed;inset:0;background:rgba(11,30,61,0.75);
+    z-index:100;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px);
+  }
+  .modal-bg.active{display:flex;}
+  .modal{
+    background:var(--navy);border:1px solid var(--border);border-radius:14px;
+    width:100%;max-width:520px;max-height:90vh;overflow-y:auto;padding:26px;
+  }
+  .modal h3{font-size:20px;margin-bottom:18px;}
+  .form-row{margin-bottom:14px;}
+  .form-row label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--slate);margin-bottom:6px;}
+  .form-row input,.form-row select,.form-row textarea{width:100%;}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .modal-actions{display:flex;justify-content:space-between;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);}
+
+  .script-card{
+    background:var(--navy);border:1px solid var(--border);border-radius:var(--radius);
+    padding:16px 18px;
+  }
+  .script-card .head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;}
+  .script-card .titre{font-weight:600;font-size:15px;}
+  .script-card .cat{font-size:11px;color:var(--gold-light);text-transform:uppercase;letter-spacing:.05em;margin-top:2px;}
+  .script-card .body{
+    font-size:13px;color:var(--slate);line-height:1.55;white-space:pre-wrap;
+    max-height:90px;overflow:hidden;position:relative;margin-bottom:10px;
+  }
+  .script-card .body.expanded{max-height:none;}
+  .script-card .body:not(.expanded)::after{
+    content:'';position:absolute;bottom:0;left:0;right:0;height:32px;
+    background:linear-gradient(transparent,var(--navy));
+  }
+  .script-card .actions{display:flex;gap:8px;flex-wrap:wrap;}
+  .script-card .actions button{
+    background:transparent;border:1px solid var(--border);color:var(--off-white);
+    padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer;
+  }
+  .script-card .actions button:hover{border-color:var(--gold);color:var(--gold-light);}
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--gold);color:var(--navy-deep);padding:10px 20px;border-radius:8px;
+    font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;z-index:200;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .empty{text-align:center;padding:50px 20px;color:var(--slate);}
+  .empty .display{font-size:20px;color:var(--off-white);margin-bottom:6px;}
+
+  @media(max-width:800px){
+    .app{flex-direction:column;}
+    nav.sidebar{width:100%;height:auto;position:relative;flex-direction:row;overflow-x:auto;padding:12px;}
+    .brand{display:none;}
+    .navlink{border-left:none;border-bottom:2px solid transparent;white-space:nowrap;}
+    .navlink.active{border-bottom-color:var(--gold);}
+    main{padding:18px;}
+    .stats{grid-template-columns:1fr 1fr;}
+    .form-grid{grid-template-columns:1fr;}
+    table thead{display:none;}
+    table,tbody,tr,td{display:block;width:100%;}
+    tbody tr{border-bottom:1px solid var(--border);padding:10px 4px;}
+    tbody td{border:none;padding:4px 10px;}
+    tbody td:before{content:attr(data-label);color:var(--slate);font-size:10px;text-transform:uppercase;display:block;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <nav class="sidebar">
+    <div class="brand">
+      <div class="eyebrow">Silver Capital · CGP</div>
+      <h1>Prospection</h1>
+    </div>
+    <a class="navlink active" data-view="dashboard">📊 Tableau de bord</a>
+    <a class="navlink" data-view="pipeline">🎯 Pipeline<span class="count mono" id="count-pipeline">0</span></a>
+    <a class="navlink" data-view="contacts">👥 Contacts<span class="count mono" id="count-contacts">0</span></a>
+    <a class="navlink" data-view="relances">⏰ Relances<span class="count mono" id="count-relances">0</span></a>
+    <a class="navlink" data-view="scripts">📝 Scripts<span class="count mono" id="count-scripts">0</span></a>
+    <div style="margin-top:auto;padding:16px 20px 0;">
+      <button class="btn" style="width:100%" onclick="openModal()">+ Nouveau contact</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="page-head">
+        <div>
+          <h2>Tableau de bord</h2>
+          <p>Vue d'ensemble de votre activité de prospection</p>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat-card"><div class="label">Total prospects</div><div class="value" id="stat-total">0</div></div>
+        <div class="stat-card"><div class="label">RDV pris</div><div class="value" id="stat-rdv">0</div></div>
+        <div class="stat-card"><div class="label">Taux de conversion</div><div class="value" id="stat-conv">0%</div><div class="sub">clients / total</div></div>
+        <div class="stat-card"><div class="label">Relances en retard</div><div class="value alert" id="stat-overdue">0</div></div>
+      </div>
+
+      <div class="section-title">Relances prioritaires</div>
+      <div id="dashboard-relances"></div>
+
+      <div class="section-title">Répartition par source</div>
+      <div id="dashboard-sources" style="background:var(--navy);border:1px solid var(--border);border-radius:var(--radius);padding:16px;"></div>
+    </div>
+
+    <!-- PIPELINE -->
+    <div class="view" id="view-pipeline">
+      <div class="page-head">
+        <div>
+          <h2>Pipeline de prospection</h2>
+          <p>Le circuit — de premier contact à client signé</p>
+        </div>
+      </div>
+      <div class="pipeline" id="pipeline-board"></div>
+    </div>
+
+    <!-- CONTACTS -->
+    <div class="view" id="view-contacts">
+      <div class="page-head">
+        <div>
+          <h2>Contacts</h2>
+          <p>Tous vos prospects, agences et partenaires</p>
+        </div>
+        <button class="btn" onclick="openModal()">+ Nouveau contact</button>
+      </div>
+      <div class="toolbar">
+        <input type="text" id="search-input" placeholder="Rechercher un nom, une agence...">
+        <select id="filter-type">
+          <option value="">Tous types</option>
+          <option value="Particulier">Particulier</option>
+          <option value="Agence">Agence</option>
+          <option value="Partenaire">Partenaire</option>
+          <option value="Notaire">Notaire</option>
+          <option value="Expert-comptable">Expert-comptable</option>
+        </select>
+        <select id="filter-statut">
+          <option value="">Tous statuts</option>
+          <option value="a-contacter">À contacter</option>
+          <option value="contacte">Contacté</option>
+          <option value="rdv">RDV pris</option>
+          <option value="proposition">Proposition envoyée</option>
+          <option value="client">Client</option>
+          <option value="perdu">Perdu</option>
+        </select>
+      </div>
+      <table>
+        <thead><tr>
+          <th>Nom</th><th>Type</th><th>Statut</th><th>Source</th><th>Prochaine relance</th><th>Potentiel AUM</th>
+        </tr></thead>
+        <tbody id="contacts-tbody"></tbody>
+      </table>
+      <div class="empty" id="contacts-empty" style="display:none;">
+        <div class="display">Aucun contact</div>
+        <p>Ajoutez votre premier prospect pour démarrer.</p>
+      </div>
+    </div>
+
+    <!-- RELANCES -->
+    <div class="view" id="view-relances">
+      <div class="page-head">
+        <div>
+          <h2>Relances</h2>
+          <p>Toutes les actions de suivi à venir, triées par urgence</p>
+        </div>
+      </div>
+      <div id="relances-list"></div>
+      <div class="empty" id="relances-empty" style="display:none;">
+        <div class="display">Aucune relance planifiée</div>
+        <p>Ajoutez une date de relance à vos contacts pour les voir apparaître ici.</p>
+      </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <div class="view" id="view-scripts">
+      <div class="page-head">
+        <div>
+          <h2>Scripts de prospection</h2>
+          <p>Trames réutilisables — appel, email, porte-à-porte, relance</p>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn secondary" onclick="openAiModal()">✨ Générer avec l'IA</button>
+          <button class="btn" onclick="openScriptModal()">+ Nouveau script</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input type="text" id="script-search" placeholder="Rechercher un script...">
+        <select id="script-filter-cat">
+          <option value="">Toutes catégories</option>
+        </select>
+      </div>
+      <div id="scripts-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      <div class="empty" id="scripts-empty" style="display:none;">
+        <div class="display">Aucun script</div>
+        <p>Créez votre première trame de prospection.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <h3 id="modal-title">Nouveau contact</h3>
+    <input type="hidden" id="edit-id">
+    <div class="form-row">
+      <label>Nom / Raison sociale *</label>
+      <input type="text" id="f-nom" placeholder="Ex: Jean Dupont, ou Agence Century21 Maisons-Alfort">
+    </div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label>Type</label>
+        <select id="f-type">
+          <option>Particulier</option>
+          <option>Agence</option>
+          <option>Partenaire</option>
+          <option>Notaire</option>
+          <option>Expert-comptable</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Statut</label>
+        <select id="f-statut">
+          <option value="a-contacter">À contacter</option>
+          <option value="contacte">Contacté</option>
+          <option value="rdv">RDV pris</option>
+          <option value="proposition">Proposition envoyée</option>
+          <option value="client">Client</option>
+          <option value="perdu">Perdu</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label>Téléphone</label>
+        <input type="text" id="f-tel" placeholder="06 12 34 56 78">
+      </div>
+      <div class="form-row">
+        <label>Email</label>
+        <input type="text" id="f-email" placeholder="contact@exemple.fr">
+      </div>
+    </div>
+    <div class="form-row">
+      <label>Adresse</label>
+      <input type="text" id="f-adresse" placeholder="Ex: Saint-Maur-des-Fossés, 94100">
+    </div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label>Source</label>
+        <select id="f-source"></select>
+      </div>
+      <div class="form-row">
+        <label>Potentiel AUM (€)</label>
+        <input type="text" id="f-aum" placeholder="Ex: 150000">
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label>Dernier contact</label>
+        <input type="date" id="f-dernier">
+      </div>
+      <div class="form-row">
+        <label>Prochaine relance</label>
+        <input type="date" id="f-relance">
+      </div>
+    </div>
+    <div class="form-row">
+      <label>Notes</label>
+      <textarea id="f-notes" rows="3" placeholder="Contexte, besoins, points d'attention..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn danger" id="btn-delete" onclick="deleteContact()" style="display:none;">Supprimer</button>
+      <div style="margin-left:auto;display:flex;gap:10px;">
+        <button class="btn secondary" onclick="closeModal()">Annuler</button>
+        <button class="btn" onclick="saveContact()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SCRIPT -->
+<div class="modal-bg" id="script-modal-bg">
+  <div class="modal">
+    <h3 id="script-modal-title">Nouveau script</h3>
+    <input type="hidden" id="s-edit-id">
+    <div class="form-row">
+      <label>Titre *</label>
+      <input type="text" id="s-titre" placeholder="Ex: Appel agence — premier contact">
+    </div>
+    <div class="form-row">
+      <label>Catégorie</label>
+      <select id="s-categorie"></select>
+    </div>
+    <div class="form-row">
+      <label>Contenu — variables : [PRENOM] [NOM] [AGENCE] [DATE_RDV] [SOURCE]</label>
+      <textarea id="s-contenu" rows="9" placeholder="Rédigez votre trame ici..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn danger" id="s-btn-delete" onclick="deleteScript()" style="display:none;">Supprimer</button>
+      <div style="margin-left:auto;display:flex;gap:10px;">
+        <button class="btn secondary" onclick="closeScriptModal()">Annuler</button>
+        <button class="btn" onclick="saveScript()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copié dans le presse-papiers</div>
+
+<!-- MODAL GÉNÉRATION IA -->
+<div class="modal-bg" id="ai-modal-bg">
+  <div class="modal" style="max-width:600px;">
+    <h3>✨ Générer un script avec l'IA</h3>
+    <p style="color:var(--slate);font-size:12px;margin-top:-10px;margin-bottom:18px;">Décris la situation, l'IA rédige une trame adaptée à ton profil de CGP indépendante.</p>
+
+    <div id="ai-form">
+      <div class="form-row" id="api-key-row" style="background:rgba(245,243,238,0.03);border:1px solid var(--border);border-radius:8px;padding:12px 14px;">
+        <label>Clé API Anthropic <span id="api-key-status"></span></label>
+        <div style="display:flex;gap:8px;">
+          <input type="password" id="ai-api-key" placeholder="sk-ant-..." style="flex:1;">
+          <button class="btn secondary" onclick="saveApiKey()" type="button">Enregistrer</button>
+          <button class="btn secondary" onclick="clearApiKey()" type="button">Effacer</button>
+        </div>
+        <p style="font-size:11px;color:var(--slate);margin-top:8px;line-height:1.5;">
+          Stockée uniquement sur cet appareil, jamais envoyée ailleurs qu'à Anthropic.
+          <a href="https://console.anthropic.com/settings/keys" target="_blank" style="color:var(--gold-light);">Créer une clé sur console.anthropic.com →</a>
+        </p>
+      </div>
+      <div class="form-row">
+        <label>Situation *</label>
+        <textarea id="ai-situation" rows="3" placeholder="Ex: Un client a vendu sa résidence secondaire et hésite à replacer les fonds sur un contrat d'assurance-vie, il a peur des marchés"></textarea>
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Type de contact</label>
+          <select id="ai-type">
+            <option>Particulier</option>
+            <option>Agence immobilière</option>
+            <option>Partenaire (notaire / expert-comptable)</option>
+            <option>Recommandation / réseau</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Canal</label>
+          <select id="ai-canal"></select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Objectif</label>
+          <select id="ai-objectif">
+            <option>Premier contact</option>
+            <option>Relance</option>
+            <option>Prise de RDV</option>
+            <option>Suivi après RDV</option>
+            <option>Traiter une objection</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Ton</label>
+          <select id="ai-ton">
+            <option>Professionnel et rassurant</option>
+            <option>Chaleureux et proche</option>
+            <option>Direct et efficace</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <div style="margin-left:auto;display:flex;gap:10px;">
+          <button class="btn secondary" onclick="closeAiModal()">Annuler</button>
+          <button class="btn" id="ai-generate-btn" onclick="generateAiScript()">Générer</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="ai-result" style="display:none;">
+      <div class="form-row">
+        <label>Script généré — modifiable</label>
+        <textarea id="ai-result-text" rows="10"></textarea>
+      </div>
+      <div class="form-row">
+        <label>Titre à enregistrer</label>
+        <input type="text" id="ai-result-titre">
+      </div>
+      <div class="modal-actions">
+        <button class="btn secondary" onclick="backToAiForm()">← Ajuster les paramètres</button>
+        <div style="margin-left:auto;display:flex;gap:10px;">
+          <button class="btn secondary" onclick="generateAiScript(true)">🔄 Régénérer</button>
+          <button class="btn" onclick="saveAiScript()">Enregistrer dans ma bibliothèque</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'crm-prospection-anne';
+let contacts = [];
+let editingId = null;
+
+const STATUT_LABELS = {
+  'a-contacter':'À contacter','contacte':'Contacté','rdv':'RDV pris',
+  'proposition':'Proposition envoyée','client':'Client','perdu':'Perdu'
+};
+const PIPELINE_ORDER = ['a-contacter','contacte','rdv','proposition','client'];
+
+// Canaux de prospection — liste unique utilisée pour la source des contacts,
+// les catégories de scripts, et le générateur IA. La prospection téléphonique
+// n'est qu'un canal parmi d'autres.
+const CANAUX = [
+  'Email',
+  'LinkedIn / réseaux sociaux',
+  'Recommandation / parrainage',
+  'Réseau paroisse / communautaire',
+  'Circuit agences (physique)',
+  'Partenariat (notaire, expert-comptable, agent immo)',
+  'Courrier postal',
+  'Événement / salon',
+  'Webinaire / atelier',
+  'SMS / WhatsApp',
+  'Site web / contenu',
+  'Appel téléphonique'
+];
+
+function populateCanalSelects(){
+  const withAutre = [...CANAUX, 'Autre'];
+  const fSource = document.getElementById('f-source');
+  fSource.innerHTML = withAutre.map(c=>`<option>${c}</option>`).join('');
+
+  const sCat = document.getElementById('s-categorie');
+  sCat.innerHTML = CANAUX.map(c=>`<option>${c}</option>`).join('');
+
+  const filterCat = document.getElementById('script-filter-cat');
+  filterCat.innerHTML = '<option value="">Toutes catégories</option>' + CANAUX.map(c=>`<option>${c}</option>`).join('');
+
+  const aiCanal = document.getElementById('ai-canal');
+  aiCanal.innerHTML = CANAUX.map(c=>`<option>${c}</option>`).join('');
+}
+populateCanalSelects();
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    contacts = raw ? JSON.parse(raw) : seedData();
+  }catch(e){ contacts = seedData(); }
+  save();
+}
+function save(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(contacts));
+  renderAll();
+}
+function seedData(){
+  return [];
+}
+function uid(){ return 'c_' + Date.now() + '_' + Math.floor(Math.random()*1000); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+
+// ---------- Navigation ----------
+document.querySelectorAll('.navlink').forEach(link=>{
+  link.addEventListener('click', ()=>{
+    document.querySelectorAll('.navlink').forEach(l=>l.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    link.classList.add('active');
+    document.getElementById('view-'+link.dataset.view).classList.add('active');
+  });
+});
+
+// ---------- Modal ----------
+function openModal(contact){
+  editingId = contact ? contact.id : null;
+  document.getElementById('modal-title').textContent = contact ? 'Modifier le contact' : 'Nouveau contact';
+  document.getElementById('btn-delete').style.display = contact ? 'inline-block' : 'none';
+  document.getElementById('f-nom').value = contact?.nom || '';
+  document.getElementById('f-type').value = contact?.type || 'Particulier';
+  document.getElementById('f-statut').value = contact?.statut || 'a-contacter';
+  document.getElementById('f-tel').value = contact?.tel || '';
+  document.getElementById('f-email').value = contact?.email || '';
+  document.getElementById('f-adresse').value = contact?.adresse || '';
+  document.getElementById('f-source').value = contact?.source || 'Recommandation / parrainage';
+  document.getElementById('f-aum').value = contact?.aum || '';
+  document.getElementById('f-dernier').value = contact?.dernier || '';
+  document.getElementById('f-relance').value = contact?.relance || '';
+  document.getElementById('f-notes').value = contact?.notes || '';
+  document.getElementById('modal-bg').classList.add('active');
+}
+function closeModal(){ document.getElementById('modal-bg').classList.remove('active'); editingId=null; }
+document.getElementById('modal-bg').addEventListener('click', e=>{ if(e.target.id==='modal-bg') closeModal(); });
+
+function saveContact(){
+  const nom = document.getElementById('f-nom').value.trim();
+  if(!nom){ alert('Le nom est obligatoire.'); return; }
+  const data = {
+    id: editingId || uid(),
+    nom,
+    type: document.getElementById('f-type').value,
+    statut: document.getElementById('f-statut').value,
+    tel: document.getElementById('f-tel').value.trim(),
+    email: document.getElementById('f-email').value.trim(),
+    adresse: document.getElementById('f-adresse').value.trim(),
+    source: document.getElementById('f-source').value,
+    aum: document.getElementById('f-aum').value.trim(),
+    dernier: document.getElementById('f-dernier').value,
+    relance: document.getElementById('f-relance').value,
+    notes: document.getElementById('f-notes').value.trim(),
+  };
+  if(editingId){
+    contacts = contacts.map(c=>c.id===editingId?data:c);
+  }else{
+    contacts.push(data);
+  }
+  save();
+  closeModal();
+}
+function deleteContact(){
+  if(!editingId) return;
+  if(!confirm('Supprimer ce contact ?')) return;
+  contacts = contacts.filter(c=>c.id!==editingId);
+  save();
+  closeModal();
+}
+
+// ---------- Rendering ----------
+function isOverdue(c){ return c.relance && c.relance < todayStr(); }
+
+function renderAll(){
+  renderCounts();
+  renderDashboard();
+  renderPipeline();
+  renderContactsTable();
+  renderRelances();
+}
+
+function renderCounts(){
+  document.getElementById('count-pipeline').textContent = contacts.filter(c=>c.statut!=='perdu').length;
+  document.getElementById('count-contacts').textContent = contacts.length;
+  document.getElementById('count-relances').textContent = contacts.filter(c=>c.relance).length;
+}
+
+function renderDashboard(){
+  const total = contacts.length;
+  const rdv = contacts.filter(c=>c.statut==='rdv'||c.statut==='proposition'||c.statut==='client').length;
+  const clients = contacts.filter(c=>c.statut==='client').length;
+  const conv = total ? Math.round((clients/total)*100) : 0;
+  const overdue = contacts.filter(isOverdue).length;
+
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-rdv').textContent = rdv;
+  document.getElementById('stat-conv').textContent = conv + '%';
+  document.getElementById('stat-overdue').textContent = overdue;
+
+  const upcoming = contacts.filter(c=>c.relance).sort((a,b)=>a.relance.localeCompare(b.relance)).slice(0,5);
+  const box = document.getElementById('dashboard-relances');
+  box.innerHTML = upcoming.length ? upcoming.map(relanceRow).join('') : '<p style="color:var(--slate);font-size:13px;">Aucune relance planifiée pour le moment.</p>';
+
+  const sources = {};
+  contacts.forEach(c=>{ sources[c.source] = (sources[c.source]||0)+1; });
+  const srcBox = document.getElementById('dashboard-sources');
+  const entries = Object.entries(sources).sort((a,b)=>b[1]-a[1]);
+  srcBox.innerHTML = entries.length ? entries.map(([src,n])=>{
+    const pct = Math.round((n/total)*100);
+    return `<div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+        <span>${src}</span><span class="mono" style="color:var(--gold-light)">${n} (${pct}%)</span>
+      </div>
+      <div style="height:6px;background:rgba(245,243,238,0.06);border-radius:4px;overflow:hidden;">
+        <div style="height:100%;width:${pct}%;background:var(--gold);"></div>
+      </div>
+    </div>`;
+  }).join('') : '<p style="color:var(--slate);font-size:13px;">Aucune donnée pour le moment.</p>';
+}
+
+function relanceRow(c){
+  const overdue = isOverdue(c);
+  return `<div class="relance-item ${overdue?'overdue':''}" onclick='openModal(${JSON.stringify(c).replace(/'/g,"&apos;")})'>
+    <div>
+      <div class="name">${escapeHtml(c.nom)}</div>
+      <div class="meta">${c.type} · ${STATUT_LABELS[c.statut]}</div>
+    </div>
+    <div class="date-badge">${overdue?'⚠ ':''}${formatDate(c.relance)}</div>
+  </div>`;
+}
+
+function renderPipeline(){
+  const board = document.getElementById('pipeline-board');
+  board.innerHTML = PIPELINE_ORDER.map(statut=>{
+    const items = contacts.filter(c=>c.statut===statut);
+    return `<div class="pipe-col">
+      <h3>${STATUT_LABELS[statut]} <span class="n">${items.length}</span></h3>
+      ${items.map(c=>`<div class="pipe-card" onclick='openModal(${JSON.stringify(c).replace(/'/g,"&apos;")})'>
+        <div class="name">${escapeHtml(c.nom)}</div>
+        <div class="type">${c.type} · ${c.source}</div>
+        ${c.aum ? `<div class="aum">~${Number(c.aum).toLocaleString('fr-FR')} €</div>` : ''}
+      </div>`).join('') || '<p style="color:var(--slate);font-size:12px;">Vide</p>'}
+    </div>`;
+  }).join('');
+}
+
+function renderContactsTable(){
+  const search = document.getElementById('search-input').value.toLowerCase();
+  const type = document.getElementById('filter-type').value;
+  const statut = document.getElementById('filter-statut').value;
+  const filtered = contacts.filter(c=>{
+    if(search && !c.nom.toLowerCase().includes(search)) return false;
+    if(type && c.type!==type) return false;
+    if(statut && c.statut!==statut) return false;
+    return true;
+  });
+  const tbody = document.getElementById('contacts-tbody');
+  document.getElementById('contacts-empty').style.display = filtered.length ? 'none' : 'block';
+  tbody.innerHTML = filtered.map(c=>`
+    <tr onclick='openModal(${JSON.stringify(c).replace(/'/g,"&apos;")})'>
+      <td data-label="Nom"><strong>${escapeHtml(c.nom)}</strong></td>
+      <td data-label="Type">${c.type}</td>
+      <td data-label="Statut"><span class="badge ${c.statut}">${STATUT_LABELS[c.statut]}</span></td>
+      <td data-label="Source">${c.source}</td>
+      <td data-label="Prochaine relance">${c.relance ? formatDate(c.relance) : '—'}</td>
+      <td data-label="Potentiel AUM">${c.aum ? Number(c.aum).toLocaleString('fr-FR')+' €' : '—'}</td>
+    </tr>`).join('');
+}
+
+function renderRelances(){
+  const withRelance = contacts.filter(c=>c.relance).sort((a,b)=>a.relance.localeCompare(b.relance));
+  const list = document.getElementById('relances-list');
+  document.getElementById('relances-empty').style.display = withRelance.length ? 'none' : 'block';
+  list.innerHTML = withRelance.map(relanceRow).join('');
+}
+
+// ---------- Scripts de prospection ----------
+const SCRIPTS_KEY = 'crm-scripts-anne';
+let scripts = [];
+let editingScriptId = null;
+
+function seedScripts(){
+  return [
+    {
+      id:'s_seed_1',
+      titre:'Appel agence immobilière — premier contact',
+      categorie:'Appel téléphonique',
+      contenu:`Bonjour, je suis [PRENOM] [NOM], conseillère en gestion de patrimoine indépendante (CGP) installée à Saint-Maur-des-Fossés.
+
+Je travaille en lien avec des agences immobilières du secteur pour accompagner leurs clients vendeurs ou acquéreurs sur les questions de financement, de fiscalité et de placement du capital après une vente.
+
+Est-ce que ce serait possible d'échanger 10 minutes avec vous, pour voir si une collaboration aurait du sens — par exemple pour vos clients qui revendent un bien et s'interrogent sur comment replacer les fonds ?
+
+[Si oui] Parfait, quel jour vous conviendrait le mieux cette semaine ou la suivante ?
+[Si non] Je comprends. Puis-je vous laisser ma carte / mon contact au cas où un besoin se présenterait ?`
+    },
+    {
+      id:'s_seed_2',
+      titre:'Email de prise de contact — partenaire (notaire / expert-comptable)',
+      categorie:'Email',
+      contenu:`Objet : Échange sur un partenariat CGP / [AGENCE]
+
+Bonjour [PRENOM],
+
+Je suis conseillère en gestion de patrimoine (CGP), certifiée IAS 2 / ORIAS, basée à Saint-Maur-des-Fossés.
+
+Dans le cadre de mon activité, j'accompagne mes clients sur les volets financement, fiscalité, transmission et placement — et je collabore régulièrement avec des notaires et experts-comptables pour proposer une approche coordonnée à nos clients communs.
+
+Seriez-vous disponible pour un premier échange, en visio ou autour d'un café, afin de voir comment nous pourrions travailler ensemble ?
+
+Bien cordialement,
+[PRENOM] [NOM]
+Conseillère en gestion de patrimoine — Silver Capital Management`
+    },
+    {
+      id:'s_seed_3',
+      titre:'Dépôt de plaquette — circuit agences',
+      categorie:'Circuit agences (physique)',
+      contenu:`Bonjour, je passe rapidement vous voir — je suis [PRENOM], conseillère en gestion de patrimoine indépendante dans le secteur.
+
+Je me présente aux agences du coin car j'accompagne souvent des clients qui vendent ou achètent un bien, sur les questions de financement et de replacement des fonds après une vente.
+
+Je vous laisse ma carte / ma plaquette — n'hésitez pas si un de vos clients a une question sur ce sujet, je peux faire un premier échange gratuit et sans engagement.
+
+Bonne journée à vous !`
+    },
+    {
+      id:'s_seed_4',
+      titre:'Relance après RDV découverte',
+      categorie:'Email',
+      contenu:`Objet : Suite à notre échange du [DATE_RDV]
+
+Bonjour [PRENOM],
+
+Merci encore pour notre échange du [DATE_RDV], c'était un plaisir de mieux comprendre votre situation et vos objectifs.
+
+Comme convenu, je vous prépare [une synthèse / une proposition / un comparatif] que je vous transmettrai d'ici [délai].
+
+En attendant, n'hésitez pas si des questions vous viennent d'ici là.
+
+Bien à vous,
+[PRENOM] [NOM]`
+    },
+    {
+      id:'s_seed_5',
+      titre:'Recommandation — réseau paroisse / entourage',
+      categorie:'Réseau paroisse / communautaire',
+      contenu:`Bonjour [PRENOM],
+
+[NOM DU CONTACT COMMUN] m'a suggéré de vous contacter — je suis conseillère en gestion de patrimoine indépendante et j'accompagne notamment des familles sur l'organisation de leur épargne, la protection de leurs proches et la transmission.
+
+Auriez-vous 15-20 minutes pour un premier échange sans engagement, histoire de voir si je peux vous être utile ?
+
+Bien à vous,
+[PRENOM] [NOM]`
+    },
+    {
+      id:'s_seed_6',
+      titre:'Message LinkedIn — invitation à se connecter',
+      categorie:'LinkedIn / réseaux sociaux',
+      contenu:`Bonjour [PRENOM],
+
+Je suis conseillère en gestion de patrimoine indépendante (CGP) à Saint-Maur-des-Fossés, et votre profil a retenu mon attention [préciser pourquoi : secteur, poste, publication...].
+
+Je serais ravie d'échanger avec vous sur LinkedIn — je partage régulièrement du contenu sur la gestion de patrimoine, la fiscalité et la transmission.
+
+Belle journée,
+[PRENOM] [NOM]`
+    },
+    {
+      id:'s_seed_7',
+      titre:'Message LinkedIn — après connexion, prise de contact',
+      categorie:'LinkedIn / réseaux sociaux',
+      contenu:`Bonjour [PRENOM],
+
+Merci d'avoir accepté ma connexion. En quelques mots : j'accompagne des particuliers et professionnels sur l'organisation de leur épargne, leur fiscalité et la protection de leurs proches, en toute indépendance.
+
+Si un sujet patrimonial vous préoccupe en ce moment (placement, transmission, retraite...), je serais heureuse d'en discuter autour d'un échange de 15-20 minutes, sans engagement.
+
+Bien à vous,
+[PRENOM] [NOM]`
+    },
+    {
+      id:'s_seed_8',
+      titre:'Courrier postal — accompagnement lettre + plaquette',
+      categorie:'Courrier postal',
+      contenu:`Objet : Un accompagnement patrimonial de proximité, à [VILLE]
+
+Madame, Monsieur,
+
+Je me permets de vous adresser ce courrier en tant que conseillère en gestion de patrimoine indépendante (CGP), certifiée IAS 2 / ORIAS, installée à Saint-Maur-des-Fossés.
+
+J'accompagne les particuliers du secteur dans l'organisation de leur épargne, l'optimisation fiscale, la préparation de la retraite et la transmission de leur patrimoine — avec une approche personnalisée et sans engagement pour un premier échange.
+
+Vous trouverez ci-joint ma plaquette de présentation. N'hésitez pas à me contacter au [TÉLÉPHONE] ou par email à [EMAIL] pour un rendez-vous.
+
+Bien cordialement,
+[PRENOM] [NOM]
+Conseillère en gestion de patrimoine — Silver Capital Management`
+    },
+    {
+      id:'s_seed_9',
+      titre:'Événement / salon — accroche sur stand',
+      categorie:'Événement / salon',
+      contenu:`Bonjour, merci de vous arrêter ! Je suis [PRENOM], conseillère en gestion de patrimoine indépendante.
+
+Je propose un premier échange gratuit pour faire le point sur votre épargne, votre fiscalité ou vos projets de transmission — sans engagement.
+
+Est-ce que ça vous parle, un sujet en particulier en ce moment ? [écouter, orienter selon la réponse]
+
+Si vous voulez, je peux prendre votre contact pour vous envoyer un point plus détaillé après l'événement.`
+    },
+    {
+      id:'s_seed_10',
+      titre:'Suivi après salon / événement',
+      categorie:'Email',
+      contenu:`Objet : Ravie de vous avoir rencontré à [NOM ÉVÉNEMENT]
+
+Bonjour [PRENOM],
+
+Merci d'être passé(e) me voir à [NOM ÉVÉNEMENT] — c'était un plaisir d'échanger avec vous sur [sujet évoqué].
+
+Comme convenu, je reviens vers vous pour approfondir le sujet. Auriez-vous 15-20 minutes cette semaine ou la suivante pour un premier point complet ?
+
+Bien à vous,
+[PRENOM] [NOM]`
+    },
+    {
+      id:'s_seed_11',
+      titre:'SMS / WhatsApp — relance courte',
+      categorie:'SMS / WhatsApp',
+      contenu:`Bonjour [PRENOM], [PRENOM] [NOM] (CGP) — je reviens vers vous suite à notre échange du [DATE]. Toujours partant(e) pour qu'on en discute ? Je peux vous proposer un créneau cette semaine. Bonne journée !`
+    },
+    {
+      id:'s_seed_12',
+      titre:'Invitation webinaire / atelier patrimonial',
+      categorie:'Webinaire / atelier',
+      contenu:`Objet : Invitation — Atelier patrimonial le [DATE]
+
+Bonjour [PRENOM],
+
+J'organise un atelier en ligne le [DATE] à [HEURE] sur le thème « [SUJET : ex. bien préparer sa retraite / optimiser sa fiscalité] ».
+
+Format court (30-40 min), suivi d'un temps de questions. Voici le lien d'inscription : [LIEN].
+
+Ce serait un plaisir de vous y compter parmi les participants.
+
+Bien à vous,
+[PRENOM] [NOM]`
+    }
+  ];
+}
+
+function loadScripts(){
+  try{
+    const raw = localStorage.getItem(SCRIPTS_KEY);
+    scripts = raw ? JSON.parse(raw) : seedScripts();
+  }catch(e){ scripts = seedScripts(); }
+  saveScripts();
+}
+function saveScripts(){
+  localStorage.setItem(SCRIPTS_KEY, JSON.stringify(scripts));
+  renderScripts();
+  document.getElementById('count-scripts').textContent = scripts.length;
+}
+function uidScript(){ return 's_' + Date.now() + '_' + Math.floor(Math.random()*1000); }
+
+function openScriptModal(script){
+  editingScriptId = script ? script.id : null;
+  document.getElementById('script-modal-title').textContent = script ? 'Modifier le script' : 'Nouveau script';
+  document.getElementById('s-btn-delete').style.display = script ? 'inline-block' : 'none';
+  document.getElementById('s-titre').value = script?.titre || '';
+  document.getElementById('s-categorie').value = script?.categorie || 'Email';
+  document.getElementById('s-contenu').value = script?.contenu || '';
+  document.getElementById('script-modal-bg').classList.add('active');
+}
+function closeScriptModal(){ document.getElementById('script-modal-bg').classList.remove('active'); editingScriptId=null; }
+document.getElementById('script-modal-bg').addEventListener('click', e=>{ if(e.target.id==='script-modal-bg') closeScriptModal(); });
+
+function saveScript(){
+  const titre = document.getElementById('s-titre').value.trim();
+  if(!titre){ alert('Le titre est obligatoire.'); return; }
+  const data = {
+    id: editingScriptId || uidScript(),
+    titre,
+    categorie: document.getElementById('s-categorie').value,
+    contenu: document.getElementById('s-contenu').value,
+  };
+  if(editingScriptId){
+    scripts = scripts.map(s=>s.id===editingScriptId?data:s);
+  }else{
+    scripts.push(data);
+  }
+  saveScripts();
+  closeScriptModal();
+}
+function deleteScript(){
+  if(!editingScriptId) return;
+  if(!confirm('Supprimer ce script ?')) return;
+  scripts = scripts.filter(s=>s.id!==editingScriptId);
+  saveScripts();
+  closeScriptModal();
+}
+
+function toggleScriptBody(id){
+  const el = document.getElementById('body-'+id);
+  el.classList.toggle('expanded');
+}
+
+function copyScript(id){
+  const s = scripts.find(x=>x.id===id);
+  if(!s) return;
+  navigator.clipboard.writeText(s.contenu).then(()=>showToast('Script copié — collez-le où vous voulez'));
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function renderScripts(){
+  const search = document.getElementById('script-search')?.value.toLowerCase() || '';
+  const cat = document.getElementById('script-filter-cat')?.value || '';
+  const filtered = scripts.filter(s=>{
+    if(search && !s.titre.toLowerCase().includes(search) && !s.contenu.toLowerCase().includes(search)) return false;
+    if(cat && s.categorie!==cat) return false;
+    return true;
+  });
+  const list = document.getElementById('scripts-list');
+  document.getElementById('scripts-empty').style.display = filtered.length ? 'none' : 'block';
+  list.innerHTML = filtered.map(s=>`
+    <div class="script-card">
+      <div class="head">
+        <div>
+          <div class="titre">${escapeHtml(s.titre)}</div>
+          <div class="cat">${s.categorie}</div>
+        </div>
+      </div>
+      <div class="body" id="body-${s.id}">${escapeHtml(s.contenu)}</div>
+      <div class="actions">
+        <button onclick="toggleScriptBody('${s.id}')">Afficher / réduire</button>
+        <button onclick="copyScript('${s.id}')">📋 Copier</button>
+        <button onclick='openScriptModal(${JSON.stringify(s).replace(/'/g,"&apos;")})'>Modifier</button>
+      </div>
+    </div>`).join('');
+}
+
+document.getElementById('script-search')?.addEventListener('input', renderScripts);
+document.getElementById('script-filter-cat')?.addEventListener('change', renderScripts);
+
+// ---------- Génération de script par IA ----------
+const API_KEY_STORAGE = 'crm-anthropic-api-key';
+
+function loadApiKey(){ return localStorage.getItem(API_KEY_STORAGE) || ''; }
+function saveApiKey(){
+  const input = document.getElementById('ai-api-key');
+  const key = input.value.trim();
+  if(!key){ alert('Colle une clé valide (commence par sk-ant-...).'); return; }
+  localStorage.setItem(API_KEY_STORAGE, key);
+  input.value = '';
+  updateApiKeyStatus();
+  showToast('Clé enregistrée sur cet appareil');
+}
+function clearApiKey(){
+  if(!confirm('Effacer la clé API enregistrée sur cet appareil ?')) return;
+  localStorage.removeItem(API_KEY_STORAGE);
+  updateApiKeyStatus();
+  showToast('Clé effacée');
+}
+function updateApiKeyStatus(){
+  const status = document.getElementById('api-key-status');
+  const key = loadApiKey();
+  if(key){
+    status.textContent = '✓ configurée (' + key.slice(0,10) + '…)';
+    status.style.color = 'var(--success)';
+  }else{
+    status.textContent = '— non configurée';
+    status.style.color = 'var(--alert)';
+  }
+  status.style.fontWeight = '400';
+  status.style.textTransform = 'none';
+  status.style.letterSpacing = 'normal';
+  status.style.fontSize = '11px';
+}
+
+function openAiModal(){
+  document.getElementById('ai-form').style.display = 'block';
+  document.getElementById('ai-result').style.display = 'none';
+  document.getElementById('ai-situation').value = '';
+  updateApiKeyStatus();
+  document.getElementById('ai-modal-bg').classList.add('active');
+}
+function closeAiModal(){ document.getElementById('ai-modal-bg').classList.remove('active'); }
+document.getElementById('ai-modal-bg').addEventListener('click', e=>{ if(e.target.id==='ai-modal-bg') closeAiModal(); });
+function backToAiForm(){
+  document.getElementById('ai-form').style.display = 'block';
+  document.getElementById('ai-result').style.display = 'none';
+}
+
+async function generateAiScript(regenerate){
+  const situation = document.getElementById('ai-situation').value.trim();
+  if(!situation){ alert('Décris la situation avant de générer.'); return; }
+  const apiKey = loadApiKey();
+  if(!apiKey){ alert("Enregistre d'abord ta clé API Anthropic ci-dessus."); return; }
+  const type = document.getElementById('ai-type').value;
+  const canal = document.getElementById('ai-canal').value;
+  const objectif = document.getElementById('ai-objectif').value;
+  const ton = document.getElementById('ai-ton').value;
+
+  const btn = document.getElementById('ai-generate-btn');
+  const originalLabel = btn.textContent;
+  btn.textContent = 'Génération...';
+  btn.disabled = true;
+
+  const prompt = `Tu rédiges un script de prospection pour une conseillère en gestion de patrimoine (CGP) indépendante, certifiée IAS 2 / ORIAS, exerçant chez Silver Capital Management à Saint-Maur-des-Fossés (94).
+
+Situation décrite par la conseillère : "${situation}"
+
+Paramètres du script :
+- Type de contact : ${type}
+- Canal : ${canal}
+- Objectif : ${objectif}
+- Ton souhaité : ${ton}
+
+Rédige un script prêt à l'emploi, en français, adapté à ce canal (longueur et structure appropriées : court et direct pour un appel ou porte-à-porte, avec objet pour un email). Utilise des variables entre crochets comme [PRENOM], [NOM], [AGENCE], [DATE_RDV] là où c'est pertinent. Le ton doit rester conforme à la réglementation CGP (pas de promesse de rendement, pas de conseil personnalisé non contractuel à ce stade). Réponds uniquement avec le texte du script, sans préambule ni commentaire.`;
+
+  try{
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    if(!response.ok){
+      const errBody = await response.json().catch(()=>({}));
+      throw new Error(errBody?.error?.message || ('HTTP ' + response.status));
+    }
+    const data = await response.json();
+    const textBlocks = (data.content || []).filter(b=>b.type==='text').map(b=>b.text);
+    const result = textBlocks.join('\n').trim();
+    if(!result) throw new Error('Réponse vide');
+
+    document.getElementById('ai-result-text').value = result;
+    document.getElementById('ai-result-titre').value = `${objectif} — ${type} (${canal})`;
+    document.getElementById('ai-form').style.display = 'none';
+    document.getElementById('ai-result').style.display = 'block';
+  }catch(err){
+    console.error('Erreur génération IA:', err);
+    alert("La génération a échoué : " + err.message + "\n\nVérifie ta clé API et ton crédit sur console.anthropic.com.");
+  }finally{
+    btn.textContent = originalLabel;
+    btn.disabled = false;
+  }
+}
+
+function saveAiScript(){
+  const titre = document.getElementById('ai-result-titre').value.trim();
+  const contenu = document.getElementById('ai-result-text').value.trim();
+  if(!titre || !contenu){ alert('Titre et contenu requis.'); return; }
+  const canal = document.getElementById('ai-canal').value;
+  scripts.push({
+    id: uidScript(),
+    titre,
+    categorie: canal,
+    contenu
+  });
+  saveScripts();
+  closeAiModal();
+  showToast('Script généré et enregistré dans ta bibliothèque');
+}
+
+function formatDate(d){
+  if(!d) return '';
+  const [y,m,day] = d.split('-');
+  return `${day}/${m}/${y}`;
+}
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+document.getElementById('search-input').addEventListener('input', renderContactsTable);
+document.getElementById('filter-type').addEventListener('change', renderContactsTable);
+document.getElementById('filter-statut').addEventListener('change', renderContactsTable);
+
+load();
+loadScripts();
+</script>
+</body>
+</html>
